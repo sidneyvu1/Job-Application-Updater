@@ -54,6 +54,7 @@ The Status column is a dropdown with these options: `Applied`, `OA`, `Phone Scre
 |---|---|
 | `main.py` | Entry point, wires everything together |
 | `gmail_fetch.py` | Gmail auth and email fetching |
+| `google_auth.py` | Handles Google OAuth credentials and token management |
 | `sheets_write.py` | Google Sheets read/write |
 | `prompt.example.txt` | Example prompt template |
 | `pyproject.toml` | Project dependencies |
