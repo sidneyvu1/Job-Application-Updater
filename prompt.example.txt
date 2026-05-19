@@ -1,0 +1,14 @@
+Extract job application info from these emails.
+Return ONLY a JSON array. Each object should have these fields:
+- company (string)
+- role (string)
+- status (one of: Applied, OA, Phone Screen, Technical Interview, Final Round, Offer, Rejected, Withdrawn, Ghosted)
+- notes (one sentence summary)
+- date (MM/DD/YYYY)
+
+If the email is not job-related, discard it.
+If multiple emails correspond to the same role, only include the most recent status.
+Return ONLY the JSON array. No markdown, no backticks, no explanation.
+
+Emails:
+{emails}
