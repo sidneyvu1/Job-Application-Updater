@@ -8,10 +8,10 @@ def get_headers(msg):
     
 def get_recent_emails():
     emails = []
-    yesterday = (datetime.now() - timedelta(days=1)).strftime("%Y/%m/%d")
 
     service =  build("gmail", "v1", credentials=get_credentials())
-    results = service.users().messages().list(userId="me", q=f"after:{yesterday}", maxResults=50).execute()    
+    #mxResults can be changed based on how many emails you want to read
+    results = service.users().messages().list(userId="me", maxResults=50).execute()    
     messages = results.get("messages", [])
 
     for message in messages:
