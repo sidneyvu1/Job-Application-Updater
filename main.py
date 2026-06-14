@@ -1,37 +1,35 @@
-import requests
 import json
+from google import genai
 from dotenv import load_dotenv
-import os
 from gmail_fetch import get_recent_emails
 from sheets_write import upsert_row
 
 load_dotenv()
+client = genai.Client()
 
-key=os.getenv("GEMINI_API_KEY")
-url=f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={key}" 
+def main():
+    emails = get_recent_emails()
 
-emails = get_recent_emails()
-prompt = ""
-with open("prompt.txt", "r") as f:
-    prompt = f.read()
+    with open("prompt.txt", "r") as f:
+        prompt = f.read()
 
-prompt = prompt.format(emails=emails)
+    prompt = prompt.format(emails=emails)
 
-body = {
-    "contents": [
-        {
-            "parts": [
-                {"text": prompt}
-            ]
-        }
-    ]
-}
+    res = client.models.generate_content(
+        model="gemini-2.5-flash", 
+        contents=prompt 
+    )
 
-res = requests.post(url, json=body)
+    data = res.text
+    try:
+        job_updates = json.loads(data)
+    except:
+        print(f"Conversion to a json obect failed: \n Data: {data}")
+    # print(data)
+    # print(res.usage_metadata)
 
-data = res.json()
-reply = data["candidates"][0]["content"]["parts"][0]["text"]
-job_updates = json.loads(reply)
+    for upd in job_updates:
+        upsert_row(upd)
 
-for upd in job_updates:
-    upsert_row(upd)
+if __name__ == "__main__":
+    main()

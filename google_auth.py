@@ -1,6 +1,7 @@
 from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
 from google.auth.transport.requests import Request
+from google.auth.exceptions import GoogleAuthError
 import os
 
 SCOPES = ["https://www.googleapis.com/auth/gmail.readonly",
@@ -10,12 +11,24 @@ def get_credentials():
     creds = None
 
     if os.path.exists("token.json"):
-        creds = Credentials.from_authorized_user_file("token.json", SCOPES)
+        try:
+            creds = Credentials.from_authorized_user_file("token.json", SCOPES)
+        except (ValueError, KeyError, TypeError, GoogleAuthError):
+            print("Token file is malformed or corrupted. Ignoring it to force re-authentication.")
+            creds = None
 
     if not creds or not creds.valid:
-        if creds and creds.expired and creds.refresh_token:
-            creds.refresh(Request())
-        else:
+        try:
+            if creds and creds.expired and creds.refresh_token:
+                creds.refresh(Request())
+            else:
+                raise Exception()
+        except Exception:
+            print("Token expired or invalid. Wiping file and restarting login flow...")
+            
+            if os.path.exists("token.json"):
+                os.remove("token.json")  
+
             flow = InstalledAppFlow.from_client_secrets_file("credentials.json", SCOPES)
             creds = flow.run_local_server(port=0)
 
